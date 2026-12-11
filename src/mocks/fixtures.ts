@@ -13,3 +13,11 @@ export const productFixtures: ApiProduct[] = [
   { id: 5, title: "Makai Shorba", price: 65.5, description: "With onion, cheese, olives and more", category: "sea food", image: "/food/shorba.png", rating: { rate: 5.0, count: 33 } },
   { id: 6, title: "Egg Corn", price: 45, description: "With onion, cheese, olives and more", category: "sea food", image: "/food/egg-corn.png", rating: { rate: 5.0, count: 61 } },
 ];
+
+/**
+ * Deterministic stock per product id, so the same product is always in
+ * stock (or sold out) across runs. Product 5 is sold out: (5 * 3) % 5 === 0.
+ */
+export function stockFor(productId: number): number {
+  return (productId * 3) % 5;
+}
