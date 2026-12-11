@@ -1,22 +1,13 @@
 import type { Product } from "../model/types";
 import type { ApiProduct } from "./types";
 import { toProduct } from "./adapter";
+import { ApiError } from "@/lib/api-error";
+import { API_BASE_URL } from "@/lib/config";
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "https://fakestoreapi.com";
-
-/** Error carrying the HTTP status so the UI can tell 404 from 500 from network failure. */
-export class ApiError extends Error {
-  constructor(
-    message: string,
-    public readonly status: number,
-  ) {
-    super(message);
-    this.name = "ApiError";
-  }
-}
+export { ApiError };
 
 export async function fetchProducts(signal?: AbortSignal): Promise<Product[]> {
-  const response = await fetch(`${BASE_URL}/products`, { signal });
+  const response = await fetch(`${API_BASE_URL}/products`, { signal });
 
   if (!response.ok) {
     throw new ApiError(`Products request failed with ${response.status}`, response.status);
