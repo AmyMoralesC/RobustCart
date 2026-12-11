@@ -6,8 +6,14 @@ import { API_BASE_URL } from "@/lib/config";
 
 export { ApiError };
 
-export async function fetchProducts(signal?: AbortSignal): Promise<Product[]> {
-  const response = await fetch(`${API_BASE_URL}/products`, { signal });
+/**
+ * No AbortSignal is passed to fetch on purpose. A signal created by TanStack Query
+ * inside jsdom is not an instance of the signal class Node's fetch expects on some
+ * Node versions, which makes every query fail in tests. Stale responses are already
+ * ignored by TanStack Query, so cancellation is not needed for correctness.
+ */
+export async function fetchProducts(): Promise<Product[]> {
+  const response = await fetch(`${API_BASE_URL}/products`);
 
   if (!response.ok) {
     throw new ApiError(`Products request failed with ${response.status}`, response.status);

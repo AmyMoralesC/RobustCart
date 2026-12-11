@@ -5,6 +5,6 @@ import { fetchProducts } from "@/features/products/api/productsApi";
 export function useProducts() {
   return useQuery({
     queryKey: ["products"],
-    queryFn: ({ signal }) => fetchProducts(signal),
+    queryFn: () => fetchProducts(),
   });
 }
