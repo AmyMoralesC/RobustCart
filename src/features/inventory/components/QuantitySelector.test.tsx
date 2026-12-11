@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { screen, fireEvent, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
+import userEvent from "@testing-library/user-event";
 import { renderWithQuery } from "@/test/utils";
 import { inventoryRequests, scenario } from "@/mocks/scenario";
 import { QuantitySelector } from "./QuantitySelector";
@@ -67,6 +68,20 @@ describe("QuantitySelector", () => {
       expect(screen.getByRole("status", { name: /cantidad/i })).toHaveTextContent("2"),
     );
     expect(inventoryRequests).toHaveLength(1);
+  });
+
+  it("reports the chosen quantity on add and resets the selector to one", async () => {
+    const received: number[] = [];
+    renderWithQuery(<QuantitySelector productId={PRODUCT_WITH_STOCK} onAdd={(q) => received.push(q)} />);
+    const increment = await screen.findByRole("button", { name: /aumentar cantidad/i });
+    await waitFor(() => expect(increment).toBeEnabled());
+
+    await userEvent.click(increment);
+    await waitFor(() => expect(screen.getByRole("status", { name: /cantidad/i })).toHaveTextContent("2"));
+    await userEvent.click(screen.getByRole("button", { name: /agregar al carrito/i }));
+
+    expect(received).toEqual([2]);
+    expect(screen.getByRole("status", { name: /cantidad/i })).toHaveTextContent("1");
   });
 
   it("exposes accessible names on the increment and decrement buttons", async () => {

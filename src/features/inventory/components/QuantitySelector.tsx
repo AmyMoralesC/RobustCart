@@ -5,13 +5,15 @@ import { useStock } from "../hooks/useStock";
 
 interface QuantitySelectorProps {
   productId: number;
+  /** Called with the chosen quantity. The selector stays unaware of the cart. */
+  onAdd?: (quantity: number) => void;
 }
 
 /**
  * Quantity picker gated by live stock. Every increment re-checks the backend
  * first; the button is blocked while a check is in flight.
  */
-export function QuantitySelector({ productId }: QuantitySelectorProps) {
+export function QuantitySelector({ productId, onAdd }: QuantitySelectorProps) {
   const [quantity, setQuantity] = useState(1);
   // A synchronous lock. React state updates are async, so a fast double
   // click could pass a disabled-state check before the re-render lands.
@@ -77,6 +79,10 @@ export function QuantitySelector({ productId }: QuantitySelectorProps) {
         <button
           type="button"
           disabled={isChecking || soldOut || stock.isError}
+          onClick={() => {
+            onAdd?.(quantity);
+            setQuantity(1);
+          }}
           className="ml-2 h-10 whitespace-nowrap rounded bg-orange-600 px-4 text-white disabled:opacity-40"
         >
           Agregar al carrito
