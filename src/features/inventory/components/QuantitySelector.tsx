@@ -77,7 +77,7 @@ export function QuantitySelector({ productId }: QuantitySelectorProps) {
         <button
           type="button"
           disabled={isChecking || soldOut || stock.isError}
-          className="ml-2 h-10 rounded bg-orange-600 px-4 text-white disabled:opacity-40"
+          className="ml-2 h-10 whitespace-nowrap rounded bg-orange-600 px-4 text-white disabled:opacity-40"
         >
           Agregar al carrito
         </button>

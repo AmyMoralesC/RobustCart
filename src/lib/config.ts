@@ -1,2 +1,5 @@
-/** Base URL of the product and inventory API. MSW intercepts it in tests. */
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "https://fakestoreapi.com";
+/**
+ * Base URL of the simulated backend. It does not exist on the network: MSW
+ * answers every request to it, in tests and in the browser.
+ */
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "https://api.robustcart.demo";
