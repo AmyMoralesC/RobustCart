@@ -12,27 +12,27 @@ describe("CatalogBrowser", () => {
     expect(within(filter).getByRole("button", { name: "Todos" })).toBeInTheDocument();
     // Chips appear once the catalog loads, so wait for them rather than reading early.
     expect(await within(filter).findByRole("button", { name: "Pizza" })).toBeInTheDocument();
-    expect(within(filter).getByRole("button", { name: "Sea food" })).toBeInTheDocument();
+    expect(within(filter).getByRole("button", { name: "Mariscos" })).toBeInTheDocument();
   });
 
   it("filters the grid when a category chip is selected", async () => {
     renderWithQuery(<CatalogBrowser />);
 
-    await screen.findByText("Onion Pizza");
+    await screen.findByText("Pizza de cebolla");
     await userEvent.click(screen.getByRole("button", { name: "Pizza" }));
 
-    expect(screen.getByRole("heading", { name: "Onion Pizza" })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Salad" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Pizza de cebolla" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Ensalada fresca" })).not.toBeInTheDocument();
   });
 
   it("filters by the search box and keeps the query in the input", async () => {
     renderWithQuery(<CatalogBrowser />);
 
-    await screen.findByText("Onion Pizza");
-    await userEvent.type(screen.getByRole("searchbox", { name: /buscar/i }), "salad");
+    await screen.findByText("Pizza de cebolla");
+    await userEvent.type(screen.getByRole("searchbox", { name: /buscar/i }), "ensalada");
 
-    expect(screen.getByRole("searchbox", { name: /buscar/i })).toHaveValue("salad");
-    expect(screen.queryByRole("heading", { name: "Onion Pizza" })).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Salad" })).toBeInTheDocument();
+    expect(screen.getByRole("searchbox", { name: /buscar/i })).toHaveValue("ensalada");
+    expect(screen.queryByRole("heading", { name: "Pizza de cebolla" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Ensalada fresca" })).toBeInTheDocument();
   });
 });
