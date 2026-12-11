@@ -6,12 +6,12 @@ import type { ApiProduct } from "@/features/products/api/types";
  * file and the adapter decide what the data looks like; components never see it.
  */
 export const productFixtures: ApiProduct[] = [
-  { id: 1, title: "Onion Pizza", price: 60, description: "With onion, cheese, olives and more", category: "pizza", image: "/food/pizza.png", rating: { rate: 5.0, count: 120 } },
-  { id: 2, title: "Mix Veg", price: 85.1, description: "With onion, cheese, olives and more", category: "noodle", image: "/food/mix-veg.png", rating: { rate: 5.0, count: 98 } },
-  { id: 3, title: "Noodle Soup", price: 50, description: "With onion, cheese, olives and more", category: "noodle", image: "/food/noodle-soup.png", rating: { rate: 5.0, count: 75 } },
-  { id: 4, title: "Salad", price: 15, description: "With onion, cheese, olives and more", category: "salad", image: "/food/salad.png", rating: { rate: 5.0, count: 40 } },
-  { id: 5, title: "Makai Shorba", price: 65.5, description: "With onion, cheese, olives and more", category: "sea food", image: "/food/shorba.png", rating: { rate: 5.0, count: 33 } },
-  { id: 6, title: "Egg Corn", price: 45, description: "With onion, cheese, olives and more", category: "sea food", image: "/food/egg-corn.png", rating: { rate: 5.0, count: 61 } },
+  { id: 1, title: "Pizza de cebolla", price: 60, description: "Con cebolla, queso y aceitunas", category: "pizza", image: "/food/pizza-de-cebolla.svg", rating: { rate: 5.0, count: 120 } },
+  { id: 2, title: "Fideos con verduras", price: 85.1, description: "Fideos salteados con vegetales frescos", category: "fideos", image: "/food/fideos-con-verduras.svg", rating: { rate: 4.8, count: 98 } },
+  { id: 3, title: "Sopa de fideos", price: 50, description: "Caldo casero con fideos y pollo", category: "fideos", image: "/food/sopa-de-fideos.svg", rating: { rate: 4.9, count: 75 } },
+  { id: 4, title: "Ensalada fresca", price: 15, description: "Lechuga, tomate, pepino y aderezo de la casa", category: "ensaladas", image: "/food/ensalada-fresca.svg", rating: { rate: 4.6, count: 40 } },
+  { id: 5, title: "Shorba de mariscos", price: 65.5, description: "Mariscos del día en caldo de tomate", category: "mariscos", image: "/food/shorba-de-mariscos.svg", rating: { rate: 4.7, count: 33 } },
+  { id: 6, title: "Pastel de maíz", price: 45, description: "Dulce de maíz con crema y canela", category: "postres", image: "/food/pastel-de-maiz.svg", rating: { rate: 4.4, count: 61 } },
 ];
 
 /**

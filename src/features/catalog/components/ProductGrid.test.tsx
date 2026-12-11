@@ -16,7 +16,7 @@ describe("ProductGrid", () => {
   it("renders product names with formatted prices once loaded", async () => {
     renderWithQuery(<ProductGrid category={null} query="" />);
 
-    expect(await screen.findByText("Onion Pizza")).toBeInTheDocument();
+    expect(await screen.findByText("Pizza de cebolla")).toBeInTheDocument();
     expect(screen.getByText("$60.00")).toBeInTheDocument();
   });
 
@@ -29,7 +29,7 @@ describe("ProductGrid", () => {
     server.resetHandlers();
     await userEvent.click(screen.getByRole("button", { name: /reintentar/i }));
 
-    expect(await screen.findByText("Onion Pizza")).toBeInTheDocument();
+    expect(await screen.findByText("Pizza de cebolla")).toBeInTheDocument();
   });
 
   it("shows an empty state when the catalog has no products", async () => {
@@ -43,6 +43,6 @@ describe("ProductGrid", () => {
     renderWithQuery(<ProductGrid category={null} query="zzz" />);
 
     expect(await screen.findByText(/no encontramos productos para tu búsqueda/i)).toBeInTheDocument();
-    await waitFor(() => expect(screen.queryByText("Onion Pizza")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByText("Pizza de cebolla")).not.toBeInTheDocument());
   });
 });
