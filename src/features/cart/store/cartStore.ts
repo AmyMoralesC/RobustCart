@@ -24,14 +24,18 @@ interface CartState {
   items: CartItem[];
   paymentMethod: PaymentMethod;
   orderType: OrderType;
-  /** Only used on small screens, where the cart is a bottom sheet. */
+  /** Mobile sheet state. Hidden by default below 1024px. */
   isOpen: boolean;
+  /** Desktop column state. Visible by default; the cart button can hide it. */
+  isDesktopCartVisible: boolean;
   addItem: (product: Product, quantity: number) => void;
   setQuantity: (productId: string, quantity: number) => void;
   removeItem: (productId: string) => void;
   setPaymentMethod: (method: PaymentMethod) => void;
   setOrderType: (type: OrderType) => void;
   setOpen: (open: boolean) => void;
+  /** Opens or closes the cart on every screen size with one control. */
+  toggleCart: () => void;
   checkout: () => Order | null;
   clear: () => void;
 }
@@ -45,6 +49,7 @@ export const useCartStore = create<CartState>()((set, get) => ({
   paymentMethod: "efectivo",
   orderType: "dine_in",
   isOpen: false,
+  isDesktopCartVisible: true,
 
   addItem: (product, quantity) => {
     if (quantity < 1) return;
@@ -88,6 +93,12 @@ export const useCartStore = create<CartState>()((set, get) => ({
   setOrderType: (orderType) => set({ orderType }),
 
   setOpen: (isOpen) => set({ isOpen }),
+
+  toggleCart: () =>
+    set((state) => ({
+      isOpen: !state.isOpen,
+      isDesktopCartVisible: !state.isDesktopCartVisible,
+    })),
 
   checkout: () => {
     const { items, paymentMethod, orderType } = get();

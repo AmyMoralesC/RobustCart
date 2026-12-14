@@ -1,16 +1,21 @@
+"use client";
+
 import { CartButton } from "@/features/cart/components/CartButton";
 import { ProductGrid } from "./ProductGrid";
 import { SearchField } from "./SearchField";
 
-/** Search row (with the cart button beside it) and the product grid. */
+/** Simulator caption, search row with the cart button, then the product grid. */
 export function CatalogBrowser() {
   return (
     <section aria-label="Menú" className="flex flex-col gap-5">
-      <div className="flex items-center gap-2">
-        <SearchField />
-        <CartButton />
+      <div className="flex flex-col gap-3">
+        <p className="text-sm font-medium text-brand-strong">Simulador de errores HTTP en un carrito de compras</p>
+        <div className="flex items-center gap-3">
+          <SearchField />
+          <CartButton />
+        </div>
       </div>
-      <h2 className="text-lg font-semibold text-ink">Encuentra la mejor comida</h2>
+      <h2 className="font-display text-2xl text-ink">Encuentra la mejor comida</h2>
       <ProductGrid />
     </section>
   );

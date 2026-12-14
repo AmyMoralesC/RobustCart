@@ -23,15 +23,15 @@ describe("catalog filters", () => {
   it("lists one checkbox per category present in the catalog", async () => {
     renderCatalog();
 
-    expect(await screen.findByRole("checkbox", { name: "Pizza" })).toBeInTheDocument();
-    expect(screen.getByRole("checkbox", { name: "Ensaladas" })).toBeInTheDocument();
+    expect(await screen.findByRole("checkbox", { name: /^Pizza/ })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: /^Ensaladas/ })).toBeInTheDocument();
   });
 
   it("filters the grid when a category checkbox is checked", async () => {
     renderCatalog();
     await screen.findByRole("heading", { name: "Ensalada fresca" });
 
-    await userEvent.click(screen.getByRole("checkbox", { name: "Pizza" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: /^Pizza/ }));
 
     expect(screen.getByRole("heading", { name: "Pizza de cebolla" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Ensalada fresca" })).not.toBeInTheDocument();
@@ -61,11 +61,11 @@ describe("catalog filters", () => {
   it("restores every product when the filters are cleared", async () => {
     renderCatalog();
     await screen.findByRole("heading", { name: "Ensalada fresca" });
-    await userEvent.click(screen.getByRole("checkbox", { name: "Pizza" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: /^Pizza/ }));
 
-    await userEvent.click(screen.getByRole("button", { name: "Limpiar" }));
+    await userEvent.click(screen.getByRole("button", { name: "Limpiar todo" }));
 
-    expect(screen.getByRole("checkbox", { name: "Pizza" })).not.toBeChecked();
+    expect(screen.getByRole("checkbox", { name: /^Pizza/ })).not.toBeChecked();
     expect(screen.getByRole("heading", { name: "Ensalada fresca" })).toBeInTheDocument();
   });
 });

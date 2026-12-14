@@ -3,22 +3,27 @@
 import { ShoppingBag } from "lucide-react";
 import { useCartStore } from "../store/cartStore";
 
-/** Opens the cart sheet on small screens and shows how many units are in it. */
+/**
+ * Opens or hides the cart on every screen size. The count sits in a badge so
+ * the number is visible without opening the cart.
+ */
 export function CartButton() {
   const count = useCartStore((state) => state.items.reduce((sum, item) => sum + item.quantity, 0));
-  const setOpen = useCartStore((state) => state.setOpen);
+  const toggleCart = useCartStore((state) => state.toggleCart);
 
   return (
     <button
       type="button"
-      onClick={() => setOpen(true)}
-      aria-label={`Abrir carrito, ${count} productos`}
-      className="relative flex h-12 items-center gap-2 rounded-xl bg-card px-4 text-sm font-semibold text-ink shadow-sm lg:hidden"
+      onClick={toggleCart}
+      aria-label={`Carrito, ${count} productos`}
+      className="relative flex size-12 shrink-0 items-center justify-center rounded-xl border border-line bg-card text-ink shadow-sm transition-colors hover:border-brand"
     >
-      <ShoppingBag aria-hidden="true" size={18} />
-      Carrito
+      <ShoppingBag aria-hidden="true" size={20} />
       {count > 0 ? (
-        <span className="flex min-w-6 items-center justify-center rounded-full bg-brand px-1.5 text-xs text-white">
+        <span
+          aria-hidden="true"
+          className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1.5 text-xs font-bold text-white ring-2 ring-surface"
+        >
           {count}
         </span>
       ) : null}

@@ -1,3 +1,4 @@
+import { beforeEach } from "vitest";
 import { describe, it, expect } from "vitest";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -5,12 +6,17 @@ import { renderWithQuery } from "@/test/utils";
 import { formatCents } from "@/lib/money";
 import type { Product } from "@/features/products/model/types";
 import { ProductCard } from "./ProductCard";
+import { useFavorites } from "../store/favorites";
 
 const pizza: Product = {
   id: "1", name: "Pizza de cebolla", priceCents: 6000,
   description: "Con cebolla, queso y aceitunas", category: "pizza",
   imageUrl: "/food/pizza-de-cebolla.svg", rating: 5,
 };
+
+beforeEach(() => {
+  useFavorites.setState({ ids: [] });
+});
 
 describe("ProductCard", () => {
   it("shows the name as a heading and the price in colones", () => {

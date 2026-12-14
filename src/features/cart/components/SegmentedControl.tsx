@@ -34,7 +34,7 @@ export function SegmentedControl<T extends string>({
           return (
             <label
               key={option.value}
-              className={`flex h-11 flex-1 cursor-pointer items-center justify-center rounded-xl text-sm font-medium transition-colors focus-within:ring-2 focus-within:ring-brand ${
+              className={`flex h-11 flex-1 cursor-pointer items-center justify-center rounded-xl px-2 text-sm font-medium transition-colors focus-within:ring-2 focus-within:ring-brand ${
                 active ? "bg-brand-soft text-brand-strong ring-2 ring-brand" : "bg-surface text-ink ring-1 ring-line hover:ring-brand"
               }`}
             >

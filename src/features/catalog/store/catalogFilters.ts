@@ -1,28 +1,45 @@
 import { create } from "zustand";
 
-interface CatalogFiltersState {
-  query: string;
+export type MinRating = 0 | 3 | 4;
+
+interface FilterValues {
   categories: string[];
-  /** Null means no price limit. Stored in minor units like every other price. */
+  /** Null means no limit. Stored in minor units like every other price. */
+  minPriceCents: number | null;
   maxPriceCents: number | null;
+  /** 0 means any rating. */
+  minRating: MinRating;
+  onlyFavorites: boolean;
+}
+
+interface CatalogFiltersState extends FilterValues {
+  query: string;
   setQuery: (query: string) => void;
   toggleCategory: (category: string) => void;
+  setMinPriceCents: (value: number | null) => void;
   setMaxPriceCents: (value: number | null) => void;
+  setMinRating: (value: MinRating) => void;
+  setOnlyFavorites: (value: boolean) => void;
+  /** Clears every filter but keeps the search text. */
+  clearFilters: () => void;
   reset: () => void;
 }
 
-const initialFilters = {
-  query: "",
-  categories: [] as string[],
-  maxPriceCents: null as number | null,
+const filterDefaults: FilterValues = {
+  categories: [],
+  minPriceCents: null,
+  maxPriceCents: null,
+  minRating: 0,
+  onlyFavorites: false,
 };
 
 /**
  * Filter state shared by the sidebar, the search box and the grid. It lives in
- * a store because those three sit in different parts of the layout.
+ * a store because those pieces sit in different parts of the layout.
  */
 export const useCatalogFilters = create<CatalogFiltersState>()((set) => ({
-  ...initialFilters,
+  ...filterDefaults,
+  query: "",
   setQuery: (query) => set({ query }),
   toggleCategory: (category) =>
     set((state) => ({
@@ -30,6 +47,10 @@ export const useCatalogFilters = create<CatalogFiltersState>()((set) => ({
         ? state.categories.filter((c) => c !== category)
         : [...state.categories, category],
     })),
+  setMinPriceCents: (minPriceCents) => set({ minPriceCents }),
   setMaxPriceCents: (maxPriceCents) => set({ maxPriceCents }),
-  reset: () => set(initialFilters),
+  setMinRating: (minRating) => set({ minRating }),
+  setOnlyFavorites: (onlyFavorites) => set({ onlyFavorites }),
+  clearFilters: () => set(filterDefaults),
+  reset: () => set({ ...filterDefaults, query: "" }),
 }));

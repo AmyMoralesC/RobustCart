@@ -29,3 +29,11 @@
     color: var(--color-ink);
   }
 }
+
+/* Keeps scrolling available while hiding the scrollbar track. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

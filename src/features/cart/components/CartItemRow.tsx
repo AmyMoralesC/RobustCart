@@ -11,36 +11,37 @@ interface CartItemRowProps {
 }
 
 /**
- * One cart line. The stepper sits under the name so the row fits a 380px
- * column. Note: quantities changed here are not re-checked against stock yet.
+ * Compact line: name and remove on the top row, price and stepper on the
+ * bottom row, so the stepper no longer takes a full line of its own.
  */
 export function CartItemRow({ item, onIncrement, onDecrement, onRemove }: CartItemRowProps) {
   return (
-    <li className="flex items-start gap-3">
-      <img src={item.imageUrl} alt="" className="size-14 shrink-0 rounded-xl bg-brand-soft object-contain p-1" />
+    <li className="flex gap-3 rounded-2xl bg-surface p-3">
+      <img src={item.imageUrl} alt="" className="size-16 shrink-0 rounded-xl bg-card object-contain p-1" />
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <p className="truncate font-medium text-ink">{item.name}</p>
-            <p className="text-sm font-semibold text-success">{formatCents(item.priceCents * item.quantity)}</p>
-          </div>
+          <p className="truncate font-semibold text-ink">{item.name}</p>
           <button
             type="button"
             aria-label={`Quitar ${item.name}`}
             onClick={onRemove}
-            className="flex size-11 shrink-0 items-center justify-center rounded-xl text-danger hover:bg-danger-soft"
+            className="-mr-1 -mt-1 flex size-10 shrink-0 items-center justify-center rounded-lg text-danger hover:bg-danger-soft"
           >
-            <Trash2 aria-hidden="true" size={18} />
+            <Trash2 aria-hidden="true" size={16} />
           </button>
         </div>
-        <QuantityStepper
-          value={item.quantity}
-          itemName={item.name}
-          canDecrement={item.quantity > 1}
-          canIncrement
-          onDecrement={onDecrement}
-          onIncrement={onIncrement}
-        />
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-sm font-bold text-success">{formatCents(item.priceCents * item.quantity)}</p>
+          <QuantityStepper
+            value={item.quantity}
+            itemName={item.name}
+            size="sm"
+            canDecrement={item.quantity > 1}
+            canIncrement
+            onDecrement={onDecrement}
+            onIncrement={onIncrement}
+          />
+        </div>
       </div>
     </li>
   );
