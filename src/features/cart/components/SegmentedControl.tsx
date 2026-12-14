@@ -26,9 +26,10 @@ export function SegmentedControl<T extends string>({
   onChange,
 }: SegmentedControlProps<T>) {
   return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className={legendHidden ? "sr-only" : "text-sm font-semibold text-ink"}>{legend}</legend>
-      <div className="flex gap-2">
+    <fieldset className="min-w-0">
+      <legend className={legendHidden ? "sr-only" : "mb-2 text-sm font-semibold text-ink"}>{legend}</legend>
+      {/* Padding keeps the active ring from being clipped by the scroll region. */}
+      <div className="flex gap-2 p-0.5">
         {options.map((option) => {
           const active = option.value === value;
           return (

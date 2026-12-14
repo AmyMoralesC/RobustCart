@@ -21,7 +21,7 @@ export function ShellLayout({ header, filters, children, cart }: ShellLayoutProp
     : "lg:grid-cols-[260px_minmax(0,1fr)]";
 
   return (
-    <div className={`flex min-h-dvh flex-col lg:grid lg:h-dvh lg:grid-rows-[auto_minmax(0,1fr)] ${columns}`}>
+    <div className={`flex min-h-dvh flex-col lg:grid lg:h-dvh lg:grid-rows-[auto_minmax(0,1fr)] lg:overflow-hidden ${columns}`}>
       {header}
       {filters}
       {children}

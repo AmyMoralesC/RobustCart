@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckCircle2, ShoppingBag, X } from "lucide-react";
 import { useCartStore, type Order } from "../store/cartStore";
 import { computeTotals } from "../utils/totals";
@@ -9,6 +9,8 @@ import { SegmentedControl } from "./SegmentedControl";
 import { CartItemRow } from "./CartItemRow";
 import { CartSummary } from "./CartSummary";
 import { formatCents } from "@/lib/money";
+
+const CONFIRMATION_MS = 4000;
 
 /**
  * Header and footer stay fixed; only the middle scrolls. That keeps the
@@ -22,6 +24,13 @@ export function CartPanel() {
   const isDesktopCartVisible = useCartStore((state) => state.isDesktopCartVisible);
   const { setQuantity, removeItem, setPaymentMethod, setOrderType, setOpen, checkout } = useCartStore();
   const [confirmed, setConfirmed] = useState<Order | null>(null);
+
+  // The confirmation is a transient notice; it clears itself so the next order starts clean.
+  useEffect(() => {
+    if (!confirmed) return;
+    const timer = setTimeout(() => setConfirmed(null), CONFIRMATION_MS);
+    return () => clearTimeout(timer);
+  }, [confirmed]);
 
   const totals = computeTotals(items);
 
@@ -58,7 +67,7 @@ export function CartPanel() {
           </button>
         </header>
 
-        <div className="no-scrollbar flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-5 pb-5">
+        <div className="no-scrollbar flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-5 pb-5 pt-1.5">
           <SegmentedControl
             legend="Tipo de pedido"
             legendHidden

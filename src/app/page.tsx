@@ -11,7 +11,7 @@ import { ShellLayout } from "@/features/layout/components/ShellLayout";
 export default function HomePage() {
   return (
     <ShellLayout header={<AppHeader />} filters={<FilterSidebar />} cart={<CartPanel />}>
-      <main className="no-scrollbar flex min-w-0 flex-col gap-6 px-4 py-6 lg:overflow-y-auto lg:px-8 lg:py-8">
+      <main className="no-scrollbar flex min-h-0 min-w-0 flex-col gap-6 px-4 py-6 lg:overflow-y-auto lg:px-8 lg:py-8">
         <CatalogBrowser />
       </main>
     </ShellLayout>
