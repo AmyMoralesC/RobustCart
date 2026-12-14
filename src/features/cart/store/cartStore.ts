@@ -3,10 +3,12 @@ import type { Product } from "@/features/products/model/types";
 import { computeTotals } from "../utils/totals";
 
 export type PaymentMethod = "efectivo" | "debito" | "ewallet";
+export type OrderType = "dine_in" | "takeout" | "delivery";
 
 export interface CartItem {
   productId: string;
   name: string;
+  imageUrl: string;
   priceCents: number;
   quantity: number;
 }
@@ -15,34 +17,34 @@ export interface Order {
   totalCents: number;
   itemCount: number;
   paymentMethod: PaymentMethod;
+  orderType: OrderType;
 }
 
 interface CartState {
   items: CartItem[];
   paymentMethod: PaymentMethod;
+  orderType: OrderType;
   /** Only used on small screens, where the cart is a bottom sheet. */
   isOpen: boolean;
   addItem: (product: Product, quantity: number) => void;
   setQuantity: (productId: string, quantity: number) => void;
   removeItem: (productId: string) => void;
   setPaymentMethod: (method: PaymentMethod) => void;
+  setOrderType: (type: OrderType) => void;
   setOpen: (open: boolean) => void;
   checkout: () => Order | null;
   clear: () => void;
 }
-
-const initialState = {
-  items: [] as CartItem[],
-  paymentMethod: "efectivo" as PaymentMethod,
-  isOpen: false,
-};
 
 /**
  * Client-side cart. It holds UI state, not server state, so Zustand fits here
  * better than TanStack Query. Stock is verified when adding, not stored here.
  */
 export const useCartStore = create<CartState>()((set, get) => ({
-  ...initialState,
+  items: [],
+  paymentMethod: "efectivo",
+  orderType: "dine_in",
+  isOpen: false,
 
   addItem: (product, quantity) => {
     if (quantity < 1) return;
@@ -59,7 +61,13 @@ export const useCartStore = create<CartState>()((set, get) => ({
       return {
         items: [
           ...state.items,
-          { productId: product.id, name: product.name, priceCents: product.priceCents, quantity },
+          {
+            productId: product.id,
+            name: product.name,
+            imageUrl: product.imageUrl,
+            priceCents: product.priceCents,
+            quantity,
+          },
         ],
       };
     });
@@ -77,17 +85,19 @@ export const useCartStore = create<CartState>()((set, get) => ({
 
   setPaymentMethod: (paymentMethod) => set({ paymentMethod }),
 
+  setOrderType: (orderType) => set({ orderType }),
+
   setOpen: (isOpen) => set({ isOpen }),
 
   checkout: () => {
-    const { items, paymentMethod } = get();
+    const { items, paymentMethod, orderType } = get();
     if (items.length === 0) return null;
 
     const { totalCents } = computeTotals(items);
     const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
     set({ items: [] });
 
-    return { totalCents, itemCount, paymentMethod };
+    return { totalCents, itemCount, paymentMethod, orderType };
   },
 
   clear: () => set({ items: [] }),

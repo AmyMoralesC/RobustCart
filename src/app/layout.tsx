@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
+import type { Metadata } from "next";
 import "./globals.css";
-import { QueryProvider } from "./providers/QueryProvider";
 import { MockingGate } from "./providers/MockingGate";
+import { QueryProvider } from "./providers/QueryProvider";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "RobustCart",
   description: "Mini carrito con verificación de inventario asíncrona",
 };
@@ -11,7 +12,7 @@ export const metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="es">
-      <body className="min-h-screen bg-neutral-100 text-neutral-900">
+      <body className="antialiased">
         <MockingGate>
           <QueryProvider>{children}</QueryProvider>
         </MockingGate>

@@ -1,1 +1,31 @@
 @import "tailwindcss";
+
+/*
+ * Design tokens. Tailwind 4 exposes each @theme variable as a CSS custom
+ * property (var(--color-brand)) and as a utility (bg-brand). Changing a value
+ * here restyles the whole app; no component needs edits.
+ */
+@theme {
+  --color-surface: #faf7f4;
+  --color-card: #ffffff;
+  --color-ink: #1c1917;
+  --color-muted: #78716c;
+  --color-line: #e7e0da;
+
+  --color-brand: #ea580c;
+  --color-brand-strong: #c2410c;
+  --color-brand-soft: #fff1e6;
+
+  --color-success: #15803d;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fee2e2;
+
+  --font-display: ui-serif, Georgia, "Times New Roman", serif;
+}
+
+@layer base {
+  body {
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
+}

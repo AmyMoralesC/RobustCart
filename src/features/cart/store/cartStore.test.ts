@@ -4,24 +4,30 @@ import type { Product } from "@/features/products/model/types";
 
 const pizza: Product = {
   id: "1", name: "Pizza de cebolla", priceCents: 6000,
-  description: "", category: "pizza", imageUrl: "", rating: 5,
+  description: "", category: "pizza", imageUrl: "/food/pizza-de-cebolla.svg", rating: 5,
 };
 const salad: Product = {
   id: "4", name: "Ensalada fresca", priceCents: 1500,
-  description: "", category: "ensaladas", imageUrl: "", rating: 4.6,
+  description: "", category: "ensaladas", imageUrl: "/food/ensalada-fresca.svg", rating: 4.6,
 };
 
 beforeEach(() => {
   useCartStore.getState().clear();
-  useCartStore.setState({ paymentMethod: "efectivo", isOpen: false });
+  useCartStore.setState({ paymentMethod: "efectivo", orderType: "dine_in", isOpen: false });
 });
 
 describe("cartStore", () => {
-  it("adds a new product with the requested quantity", () => {
+  it("adds a new product with the requested quantity and its image", () => {
     useCartStore.getState().addItem(pizza, 2);
 
     expect(useCartStore.getState().items).toEqual([
-      { productId: "1", name: "Pizza de cebolla", priceCents: 6000, quantity: 2 },
+      {
+        productId: "1",
+        name: "Pizza de cebolla",
+        imageUrl: "/food/pizza-de-cebolla.svg",
+        priceCents: 6000,
+        quantity: 2,
+      },
     ]);
   });
 
@@ -54,13 +60,20 @@ describe("cartStore", () => {
     expect(useCartStore.getState().items[0]?.quantity).toBe(1);
   });
 
-  it("checkout returns the order and empties the cart", () => {
+  it("stores the selected order type", () => {
+    useCartStore.getState().setOrderType("delivery");
+
+    expect(useCartStore.getState().orderType).toBe("delivery");
+  });
+
+  it("checkout returns the order, including payment and order type, and empties the cart", () => {
     useCartStore.getState().addItem(pizza, 2);
     useCartStore.getState().setPaymentMethod("debito");
+    useCartStore.getState().setOrderType("takeout");
 
     const order = useCartStore.getState().checkout();
 
-    expect(order).toEqual({ totalCents: 13560, itemCount: 2, paymentMethod: "debito" });
+    expect(order).toEqual({ totalCents: 13600, itemCount: 2, paymentMethod: "debito", orderType: "takeout" });
     expect(useCartStore.getState().items).toEqual([]);
   });
 

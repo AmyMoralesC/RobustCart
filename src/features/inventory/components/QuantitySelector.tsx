@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useStock } from "../hooks/useStock";
+import { QuantityStepper } from "./QuantityStepper";
 
 interface QuantitySelectorProps {
   productId: number;
@@ -11,7 +12,7 @@ interface QuantitySelectorProps {
 
 /**
  * Quantity picker gated by live stock. Every increment re-checks the backend
- * first; the button is blocked while a check is in flight.
+ * first; the stepper and add button are blocked while a check is in flight.
  */
 export function QuantitySelector({ productId, onAdd }: QuantitySelectorProps) {
   const [quantity, setQuantity] = useState(1);
@@ -23,6 +24,7 @@ export function QuantitySelector({ productId, onAdd }: QuantitySelectorProps) {
   const isChecking = stock.isPending || stock.isFetching;
   const available = stock.data ?? 0;
   const soldOut = stock.isSuccess && available === 0;
+  const canAdd = !isChecking && !soldOut && !stock.isError;
 
   async function increment() {
     if (lockRef.current) return;
@@ -37,55 +39,44 @@ export function QuantitySelector({ productId, onAdd }: QuantitySelectorProps) {
     }
   }
 
+  function handleAdd() {
+    onAdd?.(quantity);
+    setQuantity(1);
+  }
+
   return (
     <div className="flex flex-col gap-2">
       {stock.isError ? (
-        <div role="alert" className="flex items-center gap-2 text-sm text-red-700">
+        <div role="alert" className="flex items-center justify-between gap-2 rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">
           <span>No pudimos verificar el inventario.</span>
-          <button type="button" onClick={() => stock.refetch()} className="underline">
+          <button type="button" onClick={() => stock.refetch()} className="min-h-11 shrink-0 font-semibold underline">
             Reintentar
           </button>
         </div>
       ) : null}
+
+      {soldOut ? <p className="text-sm font-semibold text-danger">Agotado</p> : null}
+
       <div className="flex items-center gap-2">
         {stock.isPending ? (
-          <div role="status" aria-label="Cargando inventario" className="h-10 w-32 animate-pulse rounded bg-neutral-200" />
+          <div role="status" aria-label="Cargando inventario" className="h-11 w-34 animate-pulse rounded-xl bg-line" />
         ) : (
-          <>
-            {soldOut ? <span className="text-sm font-medium text-red-700">Agotado</span> : null}
-            <button
-              type="button"
-              aria-label="Disminuir cantidad"
-              disabled={isChecking || quantity <= 1}
-              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-              className="h-10 w-10 rounded border disabled:opacity-40"
-            >
-              −
-            </button>
-            <span role="status" aria-label="Cantidad" className="w-8 text-center">
-              {quantity}
-            </span>
-            <button
-              type="button"
-              aria-label="Aumentar cantidad"
-              disabled={isChecking || soldOut || quantity >= available}
-              onClick={increment}
-              className="h-10 w-10 rounded border disabled:opacity-40"
-            >
-              +
-            </button>
-          </>
+          <QuantityStepper
+            value={quantity}
+            canDecrement={!isChecking && quantity > 1}
+            canIncrement={!isChecking && !soldOut && !stock.isError && quantity < available}
+            onDecrement={() => setQuantity((q) => Math.max(1, q - 1))}
+            onIncrement={increment}
+          />
         )}
         <button
           type="button"
-          disabled={isChecking || soldOut || stock.isError}
-          onClick={() => {
-            onAdd?.(quantity);
-            setQuantity(1);
-          }}
-          className="ml-2 h-10 whitespace-nowrap rounded bg-orange-600 px-4 text-white disabled:opacity-40"
+          aria-label="Agregar al carrito"
+          disabled={!canAdd}
+          onClick={handleAdd}
+          className="h-11 min-w-0 flex-1 rounded-xl bg-brand px-3 text-sm font-semibold text-white transition-colors hover:bg-brand-strong disabled:bg-line disabled:text-muted"
         >
-          Agregar al carrito
+          Agregar
         </button>
       </div>
     </div>

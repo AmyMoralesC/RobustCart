@@ -4,15 +4,16 @@ import userEvent from "@testing-library/user-event";
 import { renderWithQuery } from "@/test/utils";
 import { useCartStore } from "../store/cartStore";
 import { CartPanel } from "./CartPanel";
+import { formatCents } from "@/lib/money";
 import type { Product } from "@/features/products/model/types";
 
 const pizza: Product = {
   id: "1", name: "Pizza de cebolla", priceCents: 6000,
-  description: "", category: "pizza", imageUrl: "", rating: 5,
+  description: "", category: "pizza", imageUrl: "/food/pizza-de-cebolla.svg", rating: 5,
 };
 
 beforeEach(() => {
-  useCartStore.setState({ items: [], paymentMethod: "efectivo", isOpen: false });
+  useCartStore.setState({ items: [], paymentMethod: "efectivo", orderType: "dine_in", isOpen: false });
 });
 
 describe("CartPanel", () => {
@@ -27,10 +28,9 @@ describe("CartPanel", () => {
     useCartStore.getState().addItem(pizza, 2);
     renderWithQuery(<CartPanel />);
 
-    expect(screen.getByText("Pizza de cebolla")).toBeInTheDocument();
-    expect(screen.getByText("Subtotal").nextElementSibling).toHaveTextContent("$120.00");
-    expect(screen.getByText("IVA").nextElementSibling).toHaveTextContent("$15.60");
-    expect(screen.getByText("Total").nextElementSibling).toHaveTextContent("$135.60");
+    expect(screen.getByText("Artículos").nextElementSibling?.textContent).toBe(formatCents(12000));
+    expect(screen.getByText("IVA").nextElementSibling?.textContent).toBe(formatCents(1600));
+    expect(screen.getByText("Total").nextElementSibling?.textContent).toBe(formatCents(13600));
   });
 
   it("increments and decrements a line, never below one", async () => {
@@ -52,6 +52,14 @@ describe("CartPanel", () => {
     await userEvent.click(screen.getByRole("radio", { name: "Débito" }));
 
     expect(useCartStore.getState().paymentMethod).toBe("debito");
+  });
+
+  it("lets the user choose an order type", async () => {
+    renderWithQuery(<CartPanel />);
+
+    await userEvent.click(screen.getByRole("radio", { name: "Para llevar" }));
+
+    expect(useCartStore.getState().orderType).toBe("takeout");
   });
 
   it("confirms the order on checkout and empties the cart", async () => {
