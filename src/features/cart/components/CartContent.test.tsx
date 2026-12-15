@@ -9,7 +9,7 @@ import type { Product } from "@/features/products/model/types";
 
 const pizza: Product = {
   id: "1", name: "Pizza de cebolla", priceCents: 6000,
-  description: "", category: "pizza", imageUrl: "/food/pizza-de-cebolla.svg", rating: 5,
+  description: "", category: "pizza", imageUrl: "/food/pizza-de-cebolla.jpg", rating: 5,
 };
 
 beforeEach(() => {

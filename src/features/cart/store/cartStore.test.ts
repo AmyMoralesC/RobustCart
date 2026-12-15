@@ -4,11 +4,11 @@ import type { Product } from "@/features/products/model/types";
 
 const pizza: Product = {
   id: "1", name: "Pizza de cebolla", priceCents: 6000,
-  description: "", category: "pizza", imageUrl: "/food/pizza-de-cebolla.svg", rating: 5,
+  description: "", category: "pizza", imageUrl: "/food/pizza-de-cebolla.jpg", rating: 5,
 };
 const salad: Product = {
   id: "4", name: "Ensalada fresca", priceCents: 1500,
-  description: "", category: "ensaladas", imageUrl: "/food/ensalada-fresca.svg", rating: 4.6,
+  description: "", category: "ensaladas", imageUrl: "/food/ensalada-fresca.jpg", rating: 4.6,
 };
 
 beforeEach(() => {
@@ -24,7 +24,7 @@ describe("cartStore", () => {
       {
         productId: "1",
         name: "Pizza de cebolla",
-        imageUrl: "/food/pizza-de-cebolla.svg",
+        imageUrl: "/food/pizza-de-cebolla.jpg",
         priceCents: 6000,
         quantity: 2,
       },

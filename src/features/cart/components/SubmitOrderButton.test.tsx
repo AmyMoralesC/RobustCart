@@ -10,7 +10,7 @@ import { SubmitOrderButton } from "./SubmitOrderButton";
 const pizza = {
   id: "1",
   name: "Pizza de cebolla",
-  imageUrl: "/food/pizza.svg",
+  imageUrl: "/food/pizza.jpg",
   priceCents: 650000,
   category: "pizza",
   rating: 5,
