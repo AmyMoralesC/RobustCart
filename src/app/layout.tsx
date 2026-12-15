@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="es">
-      <body className="antialiased">
+      <body className="antialiased lg:h-dvh lg:overflow-hidden">
         <MockingGate>
           <QueryProvider>{children}</QueryProvider>
         </MockingGate>

@@ -1,20 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { CheckCircle2, ShoppingBag, X } from "lucide-react";
-import { useCartStore, type Order } from "../store/cartStore";
+import { ShoppingBag, X } from "lucide-react";
+import { useCartStore } from "../store/cartStore";
 import { computeTotals } from "../utils/totals";
 import { ORDER_TYPE_OPTIONS, PAYMENT_OPTIONS } from "../constants";
 import { SegmentedControl } from "./SegmentedControl";
 import { CartItemRow } from "./CartItemRow";
 import { CartSummary } from "./CartSummary";
-import { formatCents } from "@/lib/money";
-
-const CONFIRMATION_MS = 4000;
 
 /**
  * Header and footer stay fixed; only the middle scrolls. That keeps the
  * payment controls and the pay button on screen however long the order is.
+ * Order confirmation is handled by OrderToast, not here.
  */
 export function CartPanel() {
   const items = useCartStore((state) => state.items);
@@ -23,21 +20,8 @@ export function CartPanel() {
   const isOpen = useCartStore((state) => state.isOpen);
   const isDesktopCartVisible = useCartStore((state) => state.isDesktopCartVisible);
   const { setQuantity, removeItem, setPaymentMethod, setOrderType, setOpen, checkout } = useCartStore();
-  const [confirmed, setConfirmed] = useState<Order | null>(null);
-
-  // The confirmation is a transient notice; it clears itself so the next order starts clean.
-  useEffect(() => {
-    if (!confirmed) return;
-    const timer = setTimeout(() => setConfirmed(null), CONFIRMATION_MS);
-    return () => clearTimeout(timer);
-  }, [confirmed]);
 
   const totals = computeTotals(items);
-
-  function handleCheckout() {
-    const order = checkout();
-    if (order) setConfirmed(order);
-  }
 
   // Mobile: a sheet shown when open. Desktop: a column shown unless hidden by the cart button.
   const mobileState = isOpen ? "fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] rounded-t-3xl" : "hidden";
@@ -77,13 +61,6 @@ export function CartPanel() {
             onChange={setOrderType}
           />
 
-          {confirmed ? (
-            <p role="status" className="flex items-center gap-2 rounded-2xl bg-success/10 p-3 text-sm font-medium text-success">
-              <CheckCircle2 aria-hidden="true" size={18} />
-              Pedido confirmado por {formatCents(confirmed.totalCents)}.
-            </p>
-          ) : null}
-
           {items.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-2 py-10 text-center text-muted">
               <ShoppingBag aria-hidden="true" size={36} />
@@ -116,7 +93,7 @@ export function CartPanel() {
           <button
             type="button"
             disabled={items.length === 0}
-            onClick={handleCheckout}
+            onClick={() => checkout()}
             className="h-12 w-full rounded-xl bg-brand font-semibold text-white transition-colors hover:bg-brand-strong disabled:bg-line disabled:text-muted"
           >
             Pagar

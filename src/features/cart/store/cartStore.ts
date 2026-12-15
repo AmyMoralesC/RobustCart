@@ -28,6 +28,9 @@ interface CartState {
   isOpen: boolean;
   /** Desktop column state. Visible by default; the cart button can hide it. */
   isDesktopCartVisible: boolean;
+  /** Most recent confirmed purchase, shown as a notice above every view. */
+  lastOrder: Order | null;
+  dismissLastOrder: () => void;
   addItem: (product: Product, quantity: number) => void;
   setQuantity: (productId: string, quantity: number) => void;
   removeItem: (productId: string) => void;
@@ -50,6 +53,7 @@ export const useCartStore = create<CartState>()((set, get) => ({
   orderType: "dine_in",
   isOpen: false,
   isDesktopCartVisible: true,
+  lastOrder: null,
 
   addItem: (product, quantity) => {
     if (quantity < 1) return;
@@ -106,10 +110,13 @@ export const useCartStore = create<CartState>()((set, get) => ({
 
     const { totalCents } = computeTotals(items);
     const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
-    set({ items: [] });
+    const order: Order = { totalCents, itemCount, paymentMethod, orderType };
+    set({ items: [], lastOrder: order });
 
-    return { totalCents, itemCount, paymentMethod, orderType };
+    return order;
   },
+
+  dismissLastOrder: () => set({ lastOrder: null }),
 
   clear: () => set({ items: [] }),
 }));
