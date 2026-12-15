@@ -62,13 +62,13 @@ describe("CartContent", () => {
     expect(useCartStore.getState().orderType).toBe("takeout");
   });
 
-  it("empties the cart and records the order once the server confirms it", async () => {
+  it("empties the cart once the server confirms the order", async () => {
     useCartStore.getState().addItem(pizza, 1);
     renderWithQuery(<CartContent />);
 
     await userEvent.click(screen.getByRole("button", { name: "Pagar" }));
 
-    await waitFor(() => expect(useCartStore.getState().lastOrder).toMatchObject({ itemCount: 1 }));
+    await waitFor(() => expect(useCartStore.getState().items).toHaveLength(0));
     expect(screen.getByText(/tu carrito está vacío/i)).toBeInTheDocument();
   });
 

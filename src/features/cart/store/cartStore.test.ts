@@ -66,12 +66,11 @@ describe("cartStore", () => {
     expect(useCartStore.getState().orderType).toBe("delivery");
   });
 
-  it("completeOrder empties the cart and records the confirmed order", () => {
+  it("completeOrder empties the cart", () => {
     useCartStore.getState().addItem(pizza, 2);
-    const order = { totalCents: 13600, itemCount: 2, paymentMethod: "efectivo" as const, orderType: "dine_in" as const };
 
-    useCartStore.getState().completeOrder(order);
+    useCartStore.getState().completeOrder();
 
-    expect(useCartStore.getState()).toMatchObject({ items: [], lastOrder: order });
+    expect(useCartStore.getState().items).toHaveLength(0);
   });
 });

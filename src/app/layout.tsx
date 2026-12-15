@@ -12,7 +12,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="es">
-      <body className="antialiased lg:h-dvh lg:overflow-hidden">
+      {/* Browser extensions can add attributes to <body> before React loads (e.g. cz-shortcut-listen). */}
+      <body suppressHydrationWarning className="antialiased lg:h-dvh lg:overflow-hidden">
         <MockingGate>
           <QueryProvider>{children}</QueryProvider>
         </MockingGate>

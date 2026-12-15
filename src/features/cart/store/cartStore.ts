@@ -23,16 +23,13 @@ interface CartState {
   items: CartItem[];
   paymentMethod: PaymentMethod;
   orderType: OrderType;
-  /** Most recent confirmed purchase, shown as a notice above every view. */
-  lastOrder: Order | null;
   addItem: (product: Product, quantity: number) => void;
   setQuantity: (productId: string, quantity: number) => void;
   removeItem: (productId: string) => void;
   setPaymentMethod: (method: PaymentMethod) => void;
   setOrderType: (type: OrderType) => void;
-  /** Called once the server has confirmed the order: empties the cart and records the summary. */
-  completeOrder: (order: Order) => void;
-  dismissLastOrder: () => void;
+  /** Called once the server has confirmed the order. */
+  completeOrder: () => void;
   clear: () => void;
 }
 
@@ -44,7 +41,6 @@ export const useCartStore = create<CartState>()((set) => ({
   items: [],
   paymentMethod: "efectivo",
   orderType: "dine_in",
-  lastOrder: null,
 
   addItem: (product, quantity) => {
     if (quantity < 1) return;
@@ -87,9 +83,7 @@ export const useCartStore = create<CartState>()((set) => ({
 
   setOrderType: (orderType) => set({ orderType }),
 
-  completeOrder: (order) => set({ items: [], lastOrder: order }),
-
-  dismissLastOrder: () => set({ lastOrder: null }),
+  completeOrder: () => set({ items: [] }),
 
   clear: () => set({ items: [] }),
 }));
