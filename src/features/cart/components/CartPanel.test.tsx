@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithQuery } from "@/test/utils";
 import { useCartStore } from "../store/cartStore";
@@ -62,13 +62,13 @@ describe("CartPanel", () => {
     expect(useCartStore.getState().orderType).toBe("takeout");
   });
 
-  it("empties the cart and records the order on checkout", async () => {
+  it("empties the cart and records the order once the server confirms it", async () => {
     useCartStore.getState().addItem(pizza, 1);
     renderWithQuery(<CartPanel />);
 
     await userEvent.click(screen.getByRole("button", { name: "Pagar" }));
 
-    expect(useCartStore.getState().lastOrder).toMatchObject({ itemCount: 1 });
+    await waitFor(() => expect(useCartStore.getState().lastOrder).toMatchObject({ itemCount: 1 }));
     expect(screen.getByText(/tu carrito está vacío/i)).toBeInTheDocument();
   });
 

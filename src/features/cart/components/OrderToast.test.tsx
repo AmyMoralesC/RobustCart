@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { act, render, screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
+import { renderWithQuery } from "@/test/utils";
 import userEvent from "@testing-library/user-event";
 import { CartPanel } from "./CartPanel";
 import { OrderToast, ORDER_TOAST_MS } from "./OrderToast";
@@ -17,7 +18,7 @@ const product = {
 };
 
 function renderCartWithToast() {
-  return render(
+  return renderWithQuery(
     <>
       <CartPanel />
       <OrderToast />
@@ -41,6 +42,7 @@ describe("OrderToast", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Pagar" }));
 
+    await screen.findByText(/pedido confirmado/i);
     const notice = screen.getByRole("status");
     expect(notice).toHaveTextContent(/pedido confirmado/i);
     expect(notice).toHaveTextContent("Débito");
@@ -51,6 +53,7 @@ describe("OrderToast", () => {
     renderCartWithToast();
 
     await userEvent.click(screen.getByRole("button", { name: "Pagar" }));
+    await screen.findByText(/pedido confirmado/i);
     act(() => {
       vi.advanceTimersByTime(ORDER_TOAST_MS);
     });
@@ -63,7 +66,7 @@ describe("OrderToast", () => {
     renderCartWithToast();
 
     await userEvent.click(screen.getByRole("button", { name: "Pagar" }));
-    await userEvent.click(screen.getByRole("button", { name: "Cerrar aviso" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Cerrar aviso" }));
 
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });

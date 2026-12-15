@@ -7,6 +7,7 @@ import { ORDER_TYPE_OPTIONS, PAYMENT_OPTIONS } from "../constants";
 import { SegmentedControl } from "./SegmentedControl";
 import { CartItemRow } from "./CartItemRow";
 import { CartSummary } from "./CartSummary";
+import { SubmitOrderButton } from "./SubmitOrderButton";
 
 /**
  * Header and footer stay fixed; only the middle scrolls. That keeps the
@@ -19,7 +20,7 @@ export function CartPanel() {
   const orderType = useCartStore((state) => state.orderType);
   const isOpen = useCartStore((state) => state.isOpen);
   const isDesktopCartVisible = useCartStore((state) => state.isDesktopCartVisible);
-  const { setQuantity, removeItem, setPaymentMethod, setOrderType, setOpen, checkout } = useCartStore();
+  const { setQuantity, removeItem, setPaymentMethod, setOrderType, setOpen } = useCartStore();
 
   const totals = computeTotals(items);
 
@@ -90,14 +91,7 @@ export function CartPanel() {
             value={paymentMethod}
             onChange={setPaymentMethod}
           />
-          <button
-            type="button"
-            disabled={items.length === 0}
-            onClick={() => checkout()}
-            className="h-12 w-full rounded-xl bg-brand font-semibold text-white transition-colors hover:bg-brand-strong disabled:bg-line disabled:text-muted"
-          >
-            Pagar
-          </button>
+          <SubmitOrderButton disabled={items.length === 0} />
         </footer>
       </aside>
     </>

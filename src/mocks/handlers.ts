@@ -1,25 +1,29 @@
-import { http, HttpResponse, delay } from "msw";
+import { http, HttpResponse } from "msw";
 import { productFixtures, stockFor } from "./fixtures";
-import { inventoryRequests, scenario } from "./scenario";
+import { simulateRequest } from "./simulate";
 
 /**
- * Simulated backend. Happy path by default; the scenario object switches
- * latency, status codes and empty bodies on demand.
+ * Simulated backend. Every endpoint goes through simulateRequest, so the HTTP
+ * simulator panel can break any of them on demand.
  */
 export const handlers = [
-  http.get("*/products", () => HttpResponse.json(productFixtures)),
+  http.get("*/products", ({ request }) =>
+    simulateRequest(request, () => HttpResponse.json(productFixtures)),
+  ),
 
-  http.get("*/inventory/:id", async ({ params }) => {
-    const productId = Number(params.id);
-    inventoryRequests.push(productId);
+  http.get("*/inventory/:id", ({ request, params }) =>
+    simulateRequest(request, () => {
+      const productId = Number(params.id);
+      if (!productFixtures.some((p) => p.id === productId)) {
+        return new HttpResponse(null, { status: 404 });
+      }
+      return HttpResponse.json({ productId, stock: stockFor(productId) });
+    }),
+  ),
 
-    if (scenario.latencyMs > 0) await delay(scenario.latencyMs);
-    if (scenario.status !== null) return new HttpResponse(null, { status: scenario.status });
-    if (scenario.emptyBody) return new HttpResponse("", { status: 200 });
-    if (!productFixtures.some((p) => p.id === productId)) {
-      return new HttpResponse(null, { status: 404 });
-    }
-
-    return HttpResponse.json({ productId, stock: stockFor(productId) });
-  }),
+  http.post("*/orders", ({ request }) =>
+    simulateRequest(request, () =>
+      HttpResponse.json({ orderId: `ORD-${Date.now().toString(36).toUpperCase()}` }, { status: 201 }),
+    ),
+  ),
 ];

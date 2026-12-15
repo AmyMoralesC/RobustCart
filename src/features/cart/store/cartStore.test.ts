@@ -66,19 +66,13 @@ describe("cartStore", () => {
     expect(useCartStore.getState().orderType).toBe("delivery");
   });
 
-  it("checkout returns the order, including payment and order type, and empties the cart", () => {
+  it("completeOrder empties the cart and records the confirmed order", () => {
     useCartStore.getState().addItem(pizza, 2);
-    useCartStore.getState().setPaymentMethod("debito");
-    useCartStore.getState().setOrderType("takeout");
+    const order = { totalCents: 13600, itemCount: 2, paymentMethod: "efectivo" as const, orderType: "dine_in" as const };
 
-    const order = useCartStore.getState().checkout();
+    useCartStore.getState().completeOrder(order);
 
-    expect(order).toEqual({ totalCents: 13600, itemCount: 2, paymentMethod: "debito", orderType: "takeout" });
-    expect(useCartStore.getState().items).toEqual([]);
-  });
-
-  it("checkout on an empty cart returns null and changes nothing", () => {
-    expect(useCartStore.getState().checkout()).toBeNull();
+    expect(useCartStore.getState()).toMatchObject({ items: [], lastOrder: order });
   });
 
   it("toggleCart flips the mobile sheet and the desktop column together", () => {

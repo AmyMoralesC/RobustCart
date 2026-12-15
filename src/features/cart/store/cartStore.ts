@@ -1,6 +1,5 @@
 import { create } from "zustand";
 import type { Product } from "@/features/products/model/types";
-import { computeTotals } from "../utils/totals";
 
 export type PaymentMethod = "efectivo" | "debito" | "ewallet";
 export type OrderType = "dine_in" | "takeout" | "delivery";
@@ -30,7 +29,6 @@ interface CartState {
   isDesktopCartVisible: boolean;
   /** Most recent confirmed purchase, shown as a notice above every view. */
   lastOrder: Order | null;
-  dismissLastOrder: () => void;
   addItem: (product: Product, quantity: number) => void;
   setQuantity: (productId: string, quantity: number) => void;
   removeItem: (productId: string) => void;
@@ -39,7 +37,9 @@ interface CartState {
   setOpen: (open: boolean) => void;
   /** Opens or closes the cart on every screen size with one control. */
   toggleCart: () => void;
-  checkout: () => Order | null;
+  /** Called once the server has confirmed the order: empties the cart and records the summary. */
+  completeOrder: (order: Order) => void;
+  dismissLastOrder: () => void;
   clear: () => void;
 }
 
@@ -47,7 +47,7 @@ interface CartState {
  * Client-side cart. It holds UI state, not server state, so Zustand fits here
  * better than TanStack Query. Stock is verified when adding, not stored here.
  */
-export const useCartStore = create<CartState>()((set, get) => ({
+export const useCartStore = create<CartState>()((set) => ({
   items: [],
   paymentMethod: "efectivo",
   orderType: "dine_in",
@@ -104,17 +104,7 @@ export const useCartStore = create<CartState>()((set, get) => ({
       isDesktopCartVisible: !state.isDesktopCartVisible,
     })),
 
-  checkout: () => {
-    const { items, paymentMethod, orderType } = get();
-    if (items.length === 0) return null;
-
-    const { totalCents } = computeTotals(items);
-    const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
-    const order: Order = { totalCents, itemCount, paymentMethod, orderType };
-    set({ items: [], lastOrder: order });
-
-    return order;
-  },
+  completeOrder: (order) => set({ items: [], lastOrder: order }),
 
   dismissLastOrder: () => set({ lastOrder: null }),
 

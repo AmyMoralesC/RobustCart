@@ -3,7 +3,11 @@ import { screen, fireEvent, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import userEvent from "@testing-library/user-event";
 import { renderWithQuery } from "@/test/utils";
-import { inventoryRequests, scenario } from "@/mocks/scenario";
+import { useRequestLog } from "@/features/simulator/store/requestLog";
+import { useSimulatorStore } from "@/features/simulator/store/simulatorStore";
+
+const inventoryCalls = () =>
+  useRequestLog.getState().entries.filter((entry) => entry.path.startsWith("/inventory/"));
 import { QuantitySelector } from "./QuantitySelector";
 
 // Product 1 has 3 units in stock (see stockFor in mocks/handlers).
@@ -13,7 +17,7 @@ const PRODUCT_SOLD_OUT = 5;
 
 describe("QuantitySelector", () => {
   it("shows a skeleton and disables the add button while the stock request is in flight", async () => {
-    scenario.latencyMs = 200;
+    useSimulatorStore.setState({ latencyMs: 200 });
     renderWithQuery(<QuantitySelector productId={PRODUCT_WITH_STOCK} />);
 
     expect(screen.getByRole("status", { name: /cargando inventario/i })).toBeInTheDocument();
@@ -33,7 +37,7 @@ describe("QuantitySelector", () => {
   });
 
   it("shows an error with a retry action when the server returns 500", async () => {
-    scenario.status = 500;
+    useSimulatorStore.setState({ outcome: { kind: "status", code: 500 } });
     renderWithQuery(<QuantitySelector productId={PRODUCT_WITH_STOCK} />);
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/no pudimos verificar el inventario/i);
@@ -41,7 +45,7 @@ describe("QuantitySelector", () => {
   });
 
   it("treats an empty 200 body as an error instead of as zero stock", async () => {
-    scenario.emptyBody = true;
+    useSimulatorStore.setState({ outcome: { kind: "empty" } });
     renderWithQuery(<QuantitySelector productId={PRODUCT_WITH_STOCK} />);
 
     expect(await screen.findByRole("alert")).toBeInTheDocument();
@@ -49,11 +53,11 @@ describe("QuantitySelector", () => {
   });
 
   it("ignores rapid repeated clicks: one request in flight, quantity advances by one", async () => {
-    scenario.latencyMs = 100;
+    useSimulatorStore.setState({ latencyMs: 100 });
     renderWithQuery(<QuantitySelector productId={PRODUCT_WITH_STOCK} />);
     await screen.findByRole("button", { name: /aumentar cantidad/i });
     await waitFor(() => expect(screen.getByRole("button", { name: /aumentar cantidad/i })).toBeEnabled());
-    inventoryRequests.length = 0;
+    useRequestLog.getState().clear();
 
     const increment = screen.getByRole("button", { name: /aumentar cantidad/i });
     fireEvent.click(increment);
@@ -67,7 +71,7 @@ describe("QuantitySelector", () => {
     await waitFor(() =>
       expect(screen.getByRole("status", { name: /cantidad/i })).toHaveTextContent("2"),
     );
-    expect(inventoryRequests).toHaveLength(1);
+    expect(inventoryCalls()).toHaveLength(1);
   });
 
   it("reports the chosen quantity on add and resets the selector to one", async () => {
