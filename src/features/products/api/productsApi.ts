@@ -1,22 +1,19 @@
 import type { Product } from "../model/types";
 import type { ApiProduct } from "./types";
 import { toProduct } from "./adapter";
+import { ApiError } from "@/lib/api-error";
+import { API_BASE_URL } from "@/lib/config";
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "https://fakestoreapi.com";
+export { ApiError };
 
-/** Error carrying the HTTP status so the UI can tell 404 from 500 from network failure. */
-export class ApiError extends Error {
-  constructor(
-    message: string,
-    public readonly status: number,
-  ) {
-    super(message);
-    this.name = "ApiError";
-  }
-}
-
-export async function fetchProducts(signal?: AbortSignal): Promise<Product[]> {
-  const response = await fetch(`${BASE_URL}/products`, { signal });
+/**
+ * No AbortSignal is passed to fetch on purpose. A signal created by TanStack Query
+ * inside jsdom is not an instance of the signal class Node's fetch expects on some
+ * Node versions, which makes every query fail in tests. Stale responses are already
+ * ignored by TanStack Query, so cancellation is not needed for correctness.
+ */
+export async function fetchProducts(): Promise<Product[]> {
+  const response = await fetch(`${API_BASE_URL}/products`);
 
   if (!response.ok) {
     throw new ApiError(`Products request failed with ${response.status}`, response.status);
