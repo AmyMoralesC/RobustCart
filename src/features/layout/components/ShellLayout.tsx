@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useCartStore } from "@/features/cart/store/cartStore";
+import { useSidePanel } from "../store/sidePanelStore";
 
 interface ShellLayoutProps {
   header: ReactNode;
@@ -15,8 +15,8 @@ interface ShellLayoutProps {
  * catalog takes the space instead of leaving an empty gap.
  */
 export function ShellLayout({ header, filters, children, cart }: ShellLayoutProps) {
-  const isDesktopCartVisible = useCartStore((state) => state.isDesktopCartVisible);
-  const columns = isDesktopCartVisible
+  const isDesktopVisible = useSidePanel((state) => state.isDesktopVisible);
+  const columns = isDesktopVisible
     ? "lg:grid-cols-[260px_minmax(0,1fr)_380px]"
     : "lg:grid-cols-[260px_minmax(0,1fr)]";
 

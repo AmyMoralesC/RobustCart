@@ -1,6 +1,7 @@
 "use client";
 
 import { CartButton } from "@/features/cart/components/CartButton";
+import { SimulatorButton } from "@/features/simulator/components/SimulatorButton";
 import { ProductGrid } from "./ProductGrid";
 import { SearchField } from "./SearchField";
 
@@ -12,6 +13,7 @@ export function CatalogBrowser() {
         <p className="text-sm font-medium text-brand-strong">Simulador de errores HTTP en un carrito de compras</p>
         <div className="flex items-center gap-3">
           <SearchField />
+          <SimulatorButton />
           <CartButton />
         </div>
       </div>

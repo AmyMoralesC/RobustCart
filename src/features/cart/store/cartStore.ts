@@ -23,10 +23,6 @@ interface CartState {
   items: CartItem[];
   paymentMethod: PaymentMethod;
   orderType: OrderType;
-  /** Mobile sheet state. Hidden by default below 1024px. */
-  isOpen: boolean;
-  /** Desktop column state. Visible by default; the cart button can hide it. */
-  isDesktopCartVisible: boolean;
   /** Most recent confirmed purchase, shown as a notice above every view. */
   lastOrder: Order | null;
   addItem: (product: Product, quantity: number) => void;
@@ -34,9 +30,6 @@ interface CartState {
   removeItem: (productId: string) => void;
   setPaymentMethod: (method: PaymentMethod) => void;
   setOrderType: (type: OrderType) => void;
-  setOpen: (open: boolean) => void;
-  /** Opens or closes the cart on every screen size with one control. */
-  toggleCart: () => void;
   /** Called once the server has confirmed the order: empties the cart and records the summary. */
   completeOrder: (order: Order) => void;
   dismissLastOrder: () => void;
@@ -51,8 +44,6 @@ export const useCartStore = create<CartState>()((set) => ({
   items: [],
   paymentMethod: "efectivo",
   orderType: "dine_in",
-  isOpen: false,
-  isDesktopCartVisible: true,
   lastOrder: null,
 
   addItem: (product, quantity) => {
@@ -95,14 +86,6 @@ export const useCartStore = create<CartState>()((set) => ({
   setPaymentMethod: (paymentMethod) => set({ paymentMethod }),
 
   setOrderType: (orderType) => set({ orderType }),
-
-  setOpen: (isOpen) => set({ isOpen }),
-
-  toggleCart: () =>
-    set((state) => ({
-      isOpen: !state.isOpen,
-      isDesktopCartVisible: !state.isDesktopCartVisible,
-    })),
 
   completeOrder: (order) => set({ items: [], lastOrder: order }),
 

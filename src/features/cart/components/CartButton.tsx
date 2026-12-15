@@ -1,20 +1,18 @@
 "use client";
 
 import { ShoppingBag } from "lucide-react";
+import { useSidePanel } from "@/features/layout/store/sidePanelStore";
 import { useCartStore } from "../store/cartStore";
 
-/**
- * Opens or hides the cart on every screen size. The count sits in a badge so
- * the number is visible without opening the cart.
- */
+/** Opens or hides the cart tab. The count badge shows items without opening the panel. */
 export function CartButton() {
   const count = useCartStore((state) => state.items.reduce((sum, item) => sum + item.quantity, 0));
-  const toggleCart = useCartStore((state) => state.toggleCart);
+  const togglePanel = useSidePanel((state) => state.togglePanel);
 
   return (
     <button
       type="button"
-      onClick={toggleCart}
+      onClick={() => togglePanel("cart")}
       aria-label={`Carrito, ${count} productos`}
       className="relative flex size-12 shrink-0 items-center justify-center rounded-xl border border-line bg-card text-ink shadow-sm transition-colors hover:border-brand"
     >

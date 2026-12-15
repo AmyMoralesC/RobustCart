@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { act, screen } from "@testing-library/react";
 import { renderWithQuery } from "@/test/utils";
 import userEvent from "@testing-library/user-event";
-import { CartPanel } from "./CartPanel";
+import { CartContent } from "./CartContent";
 import { OrderToast, ORDER_TOAST_MS } from "./OrderToast";
 import { useCartStore } from "../store/cartStore";
 
@@ -20,7 +20,7 @@ const product = {
 function renderCartWithToast() {
   return renderWithQuery(
     <>
-      <CartPanel />
+      <CartContent />
       <OrderToast />
     </>,
   );
@@ -28,7 +28,7 @@ function renderCartWithToast() {
 
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
-  useCartStore.setState({ items: [], isOpen: false, isDesktopCartVisible: true, lastOrder: null, paymentMethod: "debito" });
+  useCartStore.setState({ items: [], lastOrder: null, paymentMethod: "debito" });
 });
 
 afterEach(() => {

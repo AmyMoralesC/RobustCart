@@ -13,7 +13,7 @@ const salad: Product = {
 
 beforeEach(() => {
   useCartStore.getState().clear();
-  useCartStore.setState({ paymentMethod: "efectivo", orderType: "dine_in", isOpen: false, isDesktopCartVisible: true });
+  useCartStore.setState({ paymentMethod: "efectivo", orderType: "dine_in" });
 });
 
 describe("cartStore", () => {
@@ -73,13 +73,5 @@ describe("cartStore", () => {
     useCartStore.getState().completeOrder(order);
 
     expect(useCartStore.getState()).toMatchObject({ items: [], lastOrder: order });
-  });
-
-  it("toggleCart flips the mobile sheet and the desktop column together", () => {
-    useCartStore.getState().toggleCart();
-    expect(useCartStore.getState()).toMatchObject({ isOpen: true, isDesktopCartVisible: false });
-
-    useCartStore.getState().toggleCart();
-    expect(useCartStore.getState()).toMatchObject({ isOpen: false, isDesktopCartVisible: true });
   });
 });
