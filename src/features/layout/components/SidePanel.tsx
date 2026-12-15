@@ -23,7 +23,7 @@ export function SidePanel({ cart, simulator }: SidePanelProps) {
   const closePanel = useSidePanel((state) => state.closePanel);
   const cartCount = useCartStore((state) => state.items.reduce((sum, item) => sum + item.quantity, 0));
 
-  const mobileState = isSheetOpen ? "fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] rounded-t-3xl" : "hidden";
+  const mobileState = isSheetOpen ? "fixed inset-x-0 bottom-0 z-50 flex h-[85dvh] rounded-t-3xl" : "hidden";
   const desktopState = isDesktopVisible
     ? "lg:static lg:flex lg:h-full lg:max-h-none lg:rounded-none lg:border-l lg:border-line lg:shadow-none"
     : "lg:hidden";
